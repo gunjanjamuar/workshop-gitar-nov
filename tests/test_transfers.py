@@ -34,6 +34,14 @@ def test_rejects_an_invalid_email(client, alice_order):
     assert resp.status_code == 400
 
 
+def test_non_object_json_body_is_treated_as_empty(client, alice_order):
+    resp = client.post(
+        f"/tickets/{alice_order['ticket_ids'][0]}/transfer", json=["bob@example.com"], headers=ALICE
+    )
+    assert resp.status_code == 400
+    assert resp.get_json() == {"error": "enter a valid email address"}
+
+
 def test_cannot_transfer_to_yourself(client, alice_order):
     resp = transfer(client, alice_order["ticket_ids"][0], "alice@example.com")
     assert resp.status_code == 409
